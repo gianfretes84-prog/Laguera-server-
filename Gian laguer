@@ -1,4 +1,3 @@
--- Configuración y Variables de Control
 local Running = false
 local Message = "⛓" .. string.rep(" ", 200)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
