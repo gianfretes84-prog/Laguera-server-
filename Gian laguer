@@ -1,0 +1,73 @@
+-- Configuración y Variables de Control
+local Running = false
+local Message = "⛓" .. string.rep(" ", 200)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SayMessageRequest = ReplicatedStorage:FindFirstChild("SayMessageRequest", true)
+
+-- Crear GUI
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local StartBtn = Instance.new("TextButton")
+local StopBtn = Instance.new("TextButton")
+local Title = Instance.new("TextLabel")
+
+ScreenGui.Name = "SpammerGUI"
+ScreenGui.Parent = game:GetService("CoreGui") -- Se mantiene aunque mueras
+ScreenGui.ResetOnSpawn = false
+
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+MainFrame.Position = UDim2.new(0.5, -100, 0.5, -60)
+MainFrame.Size = UDim2.new(0, 200, 0, 120)
+MainFrame.Active = true
+MainFrame.Draggable = true -- Permite mover la ventana
+
+Title.Parent = MainFrame
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.Text = "Chat Spammer"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.BackgroundTransparency = 1
+
+-- Botón de Encendido
+StartBtn.Name = "StartBtn"
+StartBtn.Parent = MainFrame
+StartBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+StartBtn.Position = UDim2.new(0.1, 0, 0.35, 0)
+StartBtn.Size = UDim2.new(0.8, 0, 0.25, 0)
+StartBtn.Text = "ENCENDER"
+StartBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+-- Botón de Apagado
+StopBtn.Name = "StopBtn"
+StopBtn.Parent = MainFrame
+StopBtn.BackgroundColor3 = Color3.fromRGB(170, 0, 0)
+StopBtn.Position = UDim2.new(0.1, 0, 0.65, 0)
+StopBtn.Size = UDim2.new(0.8, 0, 0.25, 0)
+StopBtn.Text = "STOP"
+StopBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+-- Lógica de Funcionamiento
+StartBtn.MouseButton1Click:Connect(function()
+    if Running then return end
+    Running = true
+    StartBtn.Text = "EJECUTANDO..."
+    
+    task.spawn(function()
+        while Running do
+            if SayMessageRequest then
+                -- Envía ráfagas de 5 mensajes para evitar kick inmediato
+                for i = 1, 5 do
+                    if not Running then break end
+                    SayMessageRequest:FireServer(Message, "All")
+                end
+            end
+            task.wait(0.1) -- Pequeña pausa para no crashear tu propio cliente
+        end
+    end)
+end)
+
+StopBtn.MouseButton1Click:Connect(function()
+    Running = false
+    StartBtn.Text = "ENCENDER"
+end)
